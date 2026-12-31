@@ -1,0 +1,4 @@
+node_modules/
+.verify-out.mjs
+.DS_Store
+*.log

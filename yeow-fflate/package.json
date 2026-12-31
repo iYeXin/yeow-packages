@@ -1,0 +1,56 @@
+{
+  "name": "yeow-fflate",
+  "version": "0.4.1",
+  "description": "fflate fork for Yeow: ZIP container/CRC kept in JS, raw DEFLATE and UTF-8 pluggable (default yeow-api async Java bridge); async-only API, Zip builder, no workers and no streams",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "peerDependencies": {
+    "yeow-api": "^0.9.0"
+  },
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "npm run clean && esbuild src/index.ts --bundle --format=esm --platform=neutral --external:yeow-api --outfile=dist/index.mjs && esbuild src/index.ts --bundle --format=cjs --platform=neutral --external:yeow-api --outfile=dist/index.cjs && tsc --emitDeclarationOnly --outDir dist",
+    "verify": "esbuild verify.mjs --bundle --format=esm --platform=node --outfile=.verify-out.mjs --loader:.ts=ts --alias:yeow-api=./verify-shim.mjs && node .verify-out.mjs",
+    "prepublishOnly": "npm run verify && npm run build"
+  },
+  "keywords": [
+    "gzip",
+    "gunzip",
+    "deflate",
+    "inflate",
+    "compression",
+    "decompression",
+    "zlib",
+    "zip",
+    "unzip",
+    "yeow",
+    "minecraft",
+    "quickjs"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iYeXin/yeow-packages.git",
+    "directory": "packages/yeow-fflate"
+  },
+  "homepage": "https://github.com/iYeXin/yeow-packages#readme",
+  "author": "iYeXin",
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^6.0.3"
+  }
+}

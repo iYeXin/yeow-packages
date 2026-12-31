@@ -1,0 +1,16 @@
+{
+    "name": "yeow-docs",
+    "version": "0.1.2",
+    "description": "Yeow documentation archive and screenshots",
+    "license": "MIT",
+    "files": [
+        "docs.zip",
+        "assets/"
+    ],
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/iYeXin/yeow-packages.git",
+        "directory": "packages/yeow-docs"
+    },
+    "homepage": "https://github.com/iYeXin/yeow-packages#readme"
+}

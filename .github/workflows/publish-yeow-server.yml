@@ -1,0 +1,39 @@
+name: Publish yeow-server to npm
+
+# npm Trusted Publishing (GitHub OIDC), no NPM_TOKEN.
+# npm package settings: GitHub Actions / iYeXin / yeow-packages / publish-yeow-server.yml / env empty / allow npm publish.
+on:
+  push:
+    tags:
+      - 'yeow-server-v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/yeow-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+      - name: Verify tag matches package version
+        if: startsWith(github.ref, 'refs/tags/yeow-server-v')
+        run: |
+          node -e "const t=process.env.GITHUB_REF_NAME.replace(/^yeow-server-v/,''); const v=require('./package.json').version; if (v!==t) { console.error('package version '+v+' != tag '+t); process.exit(1); }"
+      - name: Publish
+        run: |
+          PKG=$(node -p "require('./package.json').name")
+          VER=$(node -p "require('./package.json').version")
+          if npm view "$PKG@$VER" version >/dev/null 2>&1; then
+            echo "$PKG@$VER already published; skipping"
+          else
+            npm publish --access public
+          fi

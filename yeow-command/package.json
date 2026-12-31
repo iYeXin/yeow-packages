@@ -1,0 +1,21 @@
+{
+    "name": "yeow-command",
+    "version": "0.3.1",
+    "description": "Yeow command builder: typed overloads, completers, permissions",
+    "type": "module",
+    "main": "./src/index.ts",
+    "types": "./src/index.ts",
+    "files": [
+        "src/"
+    ],
+    "peerDependencies": {
+        "yeow-api": "^0.9.0"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/iYeXin/yeow-packages.git",
+        "directory": "packages/yeow-command"
+    },
+    "homepage": "https://github.com/iYeXin/yeow-packages#readme",
+    "license": "MIT"
+}

@@ -1,0 +1,58 @@
+# Yeow companion packages
+
+Independent packages that build on top of [`yeow-api`](https://www.npmjs.com/package/yeow-api) 0.9.x.
+
+| Package | Version line | Purpose |
+| --- | --- | --- |
+| `yeow-command` | 0.3.x | Typed command builder (overloads, completers, permissions) |
+| `yeow-server` | 0.3.x | HTTP server helper (routing, middleware, static mounts) |
+| `yeow-fflate` | 0.4.x | fflate fork with pluggable raw DEFLATE/UTF-8 backends (async-only) |
+| `yeow-docs` | 0.1.x | Documentation Markdown archive (`docs.zip`) and screenshot assets |
+
+## Layout
+
+```
+packages/
+  yeow-command/
+  yeow-server/
+  yeow-fflate/
+  yeow-docs/
+  .github/workflows/
+    publish-yeow-command.yml
+    publish-yeow-server.yml
+    publish-yeow-fflate.yml
+    publish-yeow-docs.yml
+```
+
+Each package is published independently to npm from this repository using **npm Trusted Publishing** (GitHub OIDC, no `NPM_TOKEN`).
+
+## Publishing a package
+
+1. Bump the version in the package's `package.json` and update its peer dependency range if needed.
+2. Commit and push.
+3. Create and push a package-scoped tag:
+
+   ```bash
+   git tag yeow-command-v0.3.1
+   git push origin yeow-command-v0.3.1
+   ```
+
+   Tag prefixes: `yeow-command-v*`, `yeow-server-v*`, `yeow-fflate-v*`, `yeow-docs-v*`.
+   The workflow verifies the tag matches the package version and skips an already-published version.
+
+4. Alternatively trigger a workflow manually from the Actions tab or with `gh workflow run <workflow> --ref main`.
+
+`yeow-fflate` needs Node 24 (npm ≥ 11.5.1); the workflow runs `npm ci` and the package's `prepublishOnly` (verify + build) before publishing.
+
+## npm Trusted Publisher settings
+
+Configure one trusted publisher per package on npmjs.com (Organization or user `iYeXin`, repository `yeow-packages`, environment name **empty**, allowed action **npm publish**):
+
+| npm package | Workflow filename |
+| --- | --- |
+| `yeow-command` | `publish-yeow-command.yml` |
+| `yeow-server` | `publish-yeow-server.yml` |
+| `yeow-fflate` | `publish-yeow-fflate.yml` |
+| `yeow-docs` | `publish-yeow-docs.yml` |
+
+`yeow-docs`'s `docs.zip` is refreshed from the main Yeow repository's docs build (`yeow-doc-website/scripts/build-docs-zip.mjs`).

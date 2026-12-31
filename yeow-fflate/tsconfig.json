@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "declaration": true,
+    "moduleResolution": "bundler",
+    "module": "commonjs",
+    "target": "ES2020",
+    "rootDir": "src/",
+    "outDir": "lib/",
+    "types": ["node"],
+    "strict": false,
+    "noImplicitAny": true,
+    "paths": {
+      "yeow-api": ["./stub/yeow-api.d.ts"]
+    }
+  },
+  "include": ["src/*.ts"]
+}
