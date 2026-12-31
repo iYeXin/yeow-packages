@@ -12,14 +12,17 @@ Independent packages that build on top of [`yeow-api`](https://www.npmjs.com/pac
 ## Layout
 
 ```
-packages/
+.
   yeow-command/
   yeow-server/
   yeow-fflate/
   yeow-docs/
   .github/workflows/
     publish.yml
+  README.md
 ```
+
+(The local checkout under the main Yeow repo's ignored `packages/` directory is this repository's working copy; inside this repository the package directories are at the repo root.)
 
 Each package is published independently to npm from this repository using **npm Trusted Publishing** (GitHub OIDC, no `NPM_TOKEN`).
 
