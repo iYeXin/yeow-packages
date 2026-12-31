@@ -1,0 +1,93 @@
+name: Publish companion packages to npm
+
+# npm Trusted Publishing (GitHub OIDC), no NPM_TOKEN.
+# One trusted-publisher entry per npm package:
+#   GitHub Actions / iYeXin / yeow-packages / publish.yml / env empty / allow npm publish.
+# Manual run: Actions -> Run workflow -> choose package (all | yeow-command | yeow-server | yeow-fflate | yeow-docs).
+# Tag run:   yeow-command-v<v>, yeow-server-v<v>, yeow-fflate-v<v>, yeow-docs-v<v>.
+on:
+  push:
+    tags:
+      - 'yeow-command-v*'
+      - 'yeow-server-v*'
+      - 'yeow-fflate-v*'
+      - 'yeow-docs-v*'
+  workflow_dispatch:
+    inputs:
+      package:
+        description: 'Package to publish'
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - yeow-command
+          - yeow-server
+          - yeow-fflate
+          - yeow-docs
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - yeow-command
+          - yeow-server
+          - yeow-fflate
+          - yeow-docs
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Resolve selected package
+        id: gate
+        env:
+          SELECTED: ${{ inputs.package }}
+          PKG: ${{ matrix.package }}
+        run: |
+          publish=false
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            case "$GITHUB_REF_NAME" in
+              "${PKG}-v"*)
+                publish=true
+                TAG_VERSION="${GITHUB_REF_NAME#${PKG}-v}"
+                PKG_VERSION=$(node -p "require('./packages/${PKG}/package.json').version")
+                if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
+                  echo "tag version ${TAG_VERSION} != ${PKG} package version ${PKG_VERSION}" >&2
+                  exit 1
+                fi
+                ;;
+            esac
+          elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ "$SELECTED" = "all" ] || [ "$SELECTED" = "$PKG" ]; then
+              publish=true
+            fi
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
+      - name: Install dev dependencies (yeow-fflate)
+        if: steps.gate.outputs.publish == 'true' && matrix.package == 'yeow-fflate'
+        working-directory: packages/yeow-fflate
+        run: npm ci
+
+      - name: Publish
+        if: steps.gate.outputs.publish == 'true'
+        working-directory: packages/${{ matrix.package }}
+        run: |
+          PKG=$(node -p "require('./package.json').name")
+          VER=$(node -p "require('./package.json').version")
+          if npm view "$PKG@$VER" version >/dev/null 2>&1; then
+            echo "$PKG@$VER already published; skipping"
+          else
+            npm publish --access public
+          fi
